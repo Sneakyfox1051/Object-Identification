@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Object Detection & Tracking System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .card-body {
+            padding: 40px;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #fafafa;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e8f2ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .options-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .option-group {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .option-group h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .progress-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .status-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .status-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .status-item h5 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .status-item .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .results-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .file-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .file-info h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-item .label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-item .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card-body {
+                padding: 20px;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="animate__animated animate__fadeInDown">
+                <i class="fas fa-eye"></i> Object Detection & Tracking
+            </h1>
+            <p class="animate__animated animate__fadeInUp">Upload your video and get AI-powered object detection results</p>
+        </div>
+
+        <div class="main-card animate__animated animate__fadeInUp">
+            <div class="card-header">
+                <h2><i class="fas fa-upload"></i> Upload Video</h2>
+                <p>Select a video file to process with object detection</p>
+            </div>
+            <div class="card-body">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">
+                        <strong>Click to upload</strong> or drag and drop your video file here
+                    </div>
+                    <div style="color: #999; font-size: 0.9rem;">
+                        Supported formats: MP4, AVI, MOV, MKV, WMV, FLV, WebM
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" accept="video/*">
+                </div>
+
+                <div class="alert" id="alert"></div>
+
+                <div class="options-section">
+                    <h3><i class="fas fa-cog"></i> Processing Options</h3>
+                    <div class="options-grid">
+                        <div class="option-group">
+                            <h4>Detection Settings</h4>
+                            <div class="form-group">
+                                <label for="modelSelect">Model</label>
+                                <select id="modelSelect" class="form-control">
+                                    <option value="yolov8n.pt">YOLOv8 Nano (Fastest)</option>
+                                    <option value="yolov8s.pt">YOLOv8 Small</option>
+                                    <option value="yolov8m.pt">YOLOv8 Medium</option>
+                                    <option value="yolov8l.pt">YOLOv8 Large</option>
+                                    <option value="yolov8x.pt">YOLOv8 Extra Large (Most Accurate)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="confidenceSlider">Confidence Threshold</label>
+                                <input type="range" id="confidenceSlider" class="form-control" min="0.1" max="0.9" step="0.1" value="0.5">
+                                <div style="text-align: center; margin-top: 5px;">
+                                    <span id="confidenceValue">0.5</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="option-group">
+                            <h4>Tracking Settings</h4>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="enableTracking">
+                                <label for="enableTracking">Enable Object Tracking</label>
+                            </div>
+                            <div class="form-group">
+                                <label for="trackerSelect">Tracker Type</label>
+                                <select id="trackerSelect" class="form-control">
+                                    <option value="CSRT">CSRT (Most Accurate)</option>
+                                    <option value="KCF">KCF (Balanced)</option>
+                                    <option value="MOSSE">MOSSE (Fastest)</option>
+                                    <option value="MIL">MIL</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="option-group">
+                            <h4>Advanced Settings</h4>
+                            <div class="form-group">
+                                <label for="iouSlider">IoU Threshold</label>
+                                <input type="range" id="iouSlider" class="form-control" min="0.1" max="0.9" step="0.05" value="0.45">
+                                <div style="text-align: center; margin-top: 5px;">
+                                    <span id="iouValue">0.45</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button id="processBtn" class="btn" disabled>
+                        <i class="fas fa-play"></i> Start Processing
+                    </button>
+                    <button id="resetBtn" class="btn btn-secondary">
+                        <i class="fas fa-refresh"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-card progress-section" id="progressSection">
+            <div class="card-header">
+                <h2><i class="fas fa-cogs"></i> Processing Video</h2>
+            </div>
+            <div class="card-body">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Initializing...</div>
+                
+                <div class="status-info">
+                    <div class="status-item">
+                        <h5>Frames Processed</h5>
+                        <div class="value" id="framesProcessed">0</div>
+                    </div>
+                    <div class="status-item">
+                        <h5>Total Frames</h5>
+                        <div class="value" id="totalFrames">0</div>
+                    </div>
+                    <div class="status-item">
+                        <h5>Processing Time</h5>
+                        <div class="value" id="processingTime">0s</div>
+                    </div>
+                    <div class="status-item">
+                        <h5>Status</h5>
+                        <div class="value" id="statusValue">Processing</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-card results-section" id="resultsSection">
+            <div class="card-header">
+                <h2><i class="fas fa-check-circle"></i> Processing Complete</h2>
+            </div>
+            <div class="card-body">
+                <div class="file-info">
+                    <h4><i class="fas fa-info-circle"></i> Video Information</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="label">Resolution</div>
+                            <div class="value" id="videoResolution">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="label">FPS</div>
+                            <div class="value" id="videoFPS">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="label">Total Frames</div>
+                            <div class="value" id="videoFrames">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="label">Processing Time</div>
+                            <div class="value" id="videoTime">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button id="downloadBtn" class="btn btn-success">
+                        <i class="fas fa-download"></i> Download Processed Video
+                    </button>
+                    <button id="viewResultsBtn" class="btn">
+                        <i class="fas fa-chart-bar"></i> View Detection Results
+                    </button>
+                    <button id="newVideoBtn" class="btn btn-secondary">
+                        <i class="fas fa-plus"></i> Process Another Video
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTaskId = null;
+        let statusInterval = null;
+        let selectedFile = null;
+
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const processBtn = document.getElementById('processBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const progressSection = document.getElementById('progressSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const alert = document.getElementById('alert');
+
+        // Sliders
+        const confidenceSlider = document.getElementById('confidenceSlider');
+        const iouSlider = document.getElementById('iouSlider');
+        const confidenceValue = document.getElementById('confidenceValue');
+        const iouValue = document.getElementById('iouValue');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            updateSliderValues();
+        });
+
+        function setupEventListeners() {
+            // File upload
+            uploadArea.addEventListener('click', () => fileInput.click());
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleDrop);
+            fileInput.addEventListener('change', handleFileSelect);
+
+            // Buttons
+            processBtn.addEventListener('click', startProcessing);
+            resetBtn.addEventListener('click', resetForm);
+            document.getElementById('downloadBtn').addEventListener('click', downloadVideo);
+            document.getElementById('newVideoBtn').addEventListener('click', resetForm);
+
+            // Sliders
+            confidenceSlider.addEventListener('input', updateSliderValues);
+            iouSlider.addEventListener('input', updateSliderValues);
+        }
+
+        function updateSliderValues() {
+            confidenceValue.textContent = confidenceSlider.value;
+            iouValue.textContent = iouSlider.value;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            // Validate file type
+            const allowedTypes = ['video/mp4', 'video/avi', 'video/mov', 'video/mkv', 'video/wmv', 'video/flv', 'video/webm'];
+            if (!allowedTypes.includes(file.type)) {
+                showAlert('Please select a valid video file.', 'error');
+                return;
+            }
+
+            // Validate file size (500MB limit)
+            if (file.size > 500 * 1024 * 1024) {
+                showAlert('File size too large. Please select a file smaller than 500MB.', 'error');
+                return;
+            }
+
+            selectedFile = file;
+            uploadArea.innerHTML = `
+                <div class="upload-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+                <div class="upload-text">
+                    <strong>${file.name}</strong><br>
+                    <span style="color: #999; font-size: 0.9rem;">
+                        ${(file.size / (1024 * 1024)).toFixed(2)} MB
+                    </span>
+                </div>
+            `;
+            processBtn.disabled = false;
+            showAlert('File selected successfully! Configure your options and click "Start Processing".', 'success');
+        }
+
+        async function startProcessing() {
+            if (!selectedFile) return;
+
+            try {
+                // Upload file
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                const uploadResponse = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const uploadData = await uploadResponse.json();
+                if (!uploadData.success) {
+                    throw new Error(uploadData.error);
+                }
+
+                // Start processing
+                const options = {
+                    model: document.getElementById('modelSelect').value,
+                    confidence: parseFloat(confidenceSlider.value),
+                    iou: parseFloat(iouSlider.value),
+                    tracking: document.getElementById('enableTracking').checked,
+                    tracker_type: document.getElementById('trackerSelect').value
+                };
+
+                const processResponse = await fetch('/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        task_id: uploadData.task_id,
+                        file_path: uploadData.file_path,
+                        options: options
+                    })
+                });
+
+                const processData = await processResponse.json();
+                if (!processData.success) {
+                    throw new Error(processData.error);
+                }
+
+                currentTaskId = uploadData.task_id;
+                showProgress();
+                startStatusPolling();
+
+            } catch (error) {
+                showAlert('Error starting processing: ' + error.message, 'error');
+            }
+        }
+
+        function showProgress() {
+            progressSection.style.display = 'block';
+            resultsSection.style.display = 'none';
+            processBtn.disabled = true;
+        }
+
+        function startStatusPolling() {
+            statusInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/status/${currentTaskId}`);
+                    const status = await response.json();
+
+                    updateProgress(status);
+
+                    if (status.status === 'completed' || status.status === 'error') {
+                        clearInterval(statusInterval);
+                        if (status.status === 'completed') {
+                            showResults(status);
+                        } else {
+                            showAlert('Processing failed: ' + status.message, 'error');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error checking status:', error);
+                }
+            }, 1000);
+        }
+
+        function updateProgress(status) {
+            document.getElementById('progressFill').style.width = status.progress + '%';
+            document.getElementById('progressText').textContent = status.message;
+            document.getElementById('framesProcessed').textContent = status.frames_processed || 0;
+            document.getElementById('totalFrames').textContent = status.total_frames || 0;
+            document.getElementById('processingTime').textContent = Math.round(status.processing_time || 0) + 's';
+            document.getElementById('statusValue').textContent = status.status;
+        }
+
+        function showResults(status) {
+            progressSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+            processBtn.disabled = false;
+
+            // Update video info
+            document.getElementById('videoResolution').textContent = status.video_info?.width + 'x' + status.video_info?.height || '-';
+            document.getElementById('videoFPS').textContent = status.video_info?.fps || '-';
+            document.getElementById('videoFrames').textContent = status.video_info?.total_frames || '-';
+            document.getElementById('videoTime').textContent = Math.round(status.processing_time) + 's';
+
+            showAlert('Video processing completed successfully!', 'success');
+        }
+
+        async function downloadVideo() {
+            if (!currentTaskId) return;
+
+            try {
+                const response = await fetch(`/download/${currentTaskId}`);
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `processed_${selectedFile.name}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    throw new Error('Download failed');
+                }
+            } catch (error) {
+                showAlert('Error downloading video: ' + error.message, 'error');
+            }
+        }
+
+        function resetForm() {
+            selectedFile = null;
+            currentTaskId = null;
+            if (statusInterval) {
+                clearInterval(statusInterval);
+            }
+
+            uploadArea.innerHTML = `
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-text">
+                    <strong>Click to upload</strong> or drag and drop your video file here
+                </div>
+                <div style="color: #999; font-size: 0.9rem;">
+                    Supported formats: MP4, AVI, MOV, MKV, WMV, FLV, WebM
+                </div>
+            `;
+
+            fileInput.value = '';
+            processBtn.disabled = true;
+            progressSection.style.display = 'none';
+            resultsSection.style.display = 'none';
+            hideAlert();
+        }
+
+        function showAlert(message, type) {
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+        }
+
+        function hideAlert() {
+            alert.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
