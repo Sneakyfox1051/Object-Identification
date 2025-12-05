@@ -144,3 +144,5 @@ I've created the necessary configuration files:
 
 **Note**: The free tier on Render has limitations (sleeps after inactivity, slower performance). For production use, consider the Pro plan ($25/month) or higher.
 
+
+

@@ -22,7 +22,7 @@ from video_processor import VideoProcessor
 from utils import setup_logging
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your-secret-key-here'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
 app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024  # 500MB max file size
 
 # Configuration
@@ -218,6 +218,15 @@ def index():
     """Main page."""
     return render_template('index.html')
 
+@app.route('/health')
+def health():
+    """Health check endpoint for Render."""
+    return jsonify({
+        'status': 'healthy',
+        'service': 'Object Detection Web UI',
+        'version': '1.0.0'
+    }), 200
+
 @app.route('/upload', methods=['POST'])
 def upload_file():
     """Handle file upload."""
@@ -336,7 +345,10 @@ def cleanup_task(task_id):
 
 if __name__ == '__main__':
     # Setup logging
-    setup_logging()
+    try:
+        setup_logging()
+    except Exception as e:
+        print(f"Warning: Could not setup logging: {e}")
     
     # Get port from environment variable (Render provides this) or default to 5000
     port = int(os.environ.get('PORT', 5000))
@@ -345,6 +357,11 @@ if __name__ == '__main__':
     print("🚀 Starting Object Detection Web UI")
     print("=" * 50)
     print(f"📱 Server running on port {port}")
+    print(f"🌍 Environment: {os.environ.get('FLASK_ENV', 'production')}")
     print("=" * 50)
     
-    app.run(debug=debug, host='0.0.0.0', port=port)
+    try:
+        app.run(debug=debug, host='0.0.0.0', port=port)
+    except Exception as e:
+        print(f"❌ Error starting server: {e}")
+        raise
