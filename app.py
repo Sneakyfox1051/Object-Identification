@@ -4,6 +4,12 @@ Web UI for Real-time Object Detection and Tracking System
 A modern Flask-based web interface for video processing
 """
 
+# Fix for PyTorch 2.6+ weights_only security feature (must be before ultralytics imports)
+try:
+    import torch_patch
+except ImportError:
+    pass
+
 from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for
 import os
 import uuid

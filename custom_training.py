@@ -12,6 +12,23 @@ import logging
 from ultralytics import YOLO
 import torch
 
+# Fix for PyTorch 2.6+ weights_only security feature
+try:
+    import ultralytics.nn.tasks
+    safe_classes = [
+        ultralytics.nn.tasks.DetectionModel,
+        torch.nn.modules.container.Sequential,
+        torch.nn.modules.conv.Conv2d,
+        torch.nn.modules.batchnorm.BatchNorm2d,
+        torch.nn.modules.activation.SiLU,
+        torch.nn.modules.activation.ReLU,
+        torch.nn.modules.pooling.MaxPool2d,
+        torch.nn.modules.upsampling.Upsample,
+    ]
+    torch.serialization.add_safe_globals(safe_classes)
+except (ImportError, AttributeError):
+    pass
+
 class CustomDatasetTrainer:
     """Custom dataset trainer for YOLOv8 models."""
     

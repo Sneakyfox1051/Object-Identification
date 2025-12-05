@@ -3,12 +3,19 @@ Object Detection Module using YOLOv8
 Handles model loading, inference, and post-processing
 """
 
+# Import torch patch first (before any other imports that use torch.load)
+try:
+    import torch_patch
+except ImportError:
+    pass
+
 import cv2
 import numpy as np
-from ultralytics import YOLO
 import torch
 from typing import List, Tuple, Dict, Any
 import logging
+
+from ultralytics import YOLO
 
 class ObjectDetector:
     """YOLOv8-based object detector with customizable parameters."""
@@ -62,7 +69,11 @@ class ObjectDetector:
             logging.error(f"Failed to load model {model_path}: {e}")
             # Fallback to default model
             logging.info("Loading default YOLOv8n model...")
-            return YOLO('yolov8n.pt')
+            try:
+                return YOLO('yolov8n.pt')
+            except Exception as e2:
+                logging.error(f"Failed to load default model: {e2}")
+                raise
     
     def detect(self, frame: np.ndarray) -> List[Dict[str, Any]]:
         """
